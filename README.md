@@ -1,146 +1,139 @@
 # Truco 2
 
-
-![Godot](https://img.shields.io/badge/Godot-Engine-478CBF?style=for-the-badge&logo=godotengine&logoColor=white)
+![Godot](https://img.shields.io/badge/Godot-4.7-478CBF?style=for-the-badge&logo=godotengine&logoColor=white)
 ![GDScript](https://img.shields.io/badge/GDScript-Language-478CBF?style=for-the-badge&logo=godotengine&logoColor=white)
 ![Steam](https://img.shields.io/badge/Steam-Multiplayer-171A21?style=for-the-badge&logo=steam&logoColor=white)
-![Status](https://img.shields.io/badge/Status-Em_Desenvolvimento-yellow?style=for-the-badge)
+![Tests](https://img.shields.io/badge/Tests-GUT-2EA44F?style=for-the-badge)
+![Status](https://img.shields.io/badge/Status-In_development-yellow?style=for-the-badge)
 
-## Sobre o projeto
+**Truco 2** is a pixel art card game based on **Truco Paulista**, the Brazilian trick-taking card game, with online multiplayer through Steam. It is built with Godot and GDScript.
 
-**Truco 2** é um jogo de cartas 2D que foi desenvolvido utilizando a Godot Engine e GDScript.
+The project started as my final project (TCC) for the Systems Analysis and Development degree. I plan to release it on **Steam by the end of 2027**.
 
-O projeto surgiu como um Trabalho de Conclusão de Curso (TCC) de Análise e Desenvolvimento de Sistemas, com o objetivo de criar uma experiência multiplayer que combine as regras tradicionais do truco com mecânicas adicionais, personalização e elementos interativos.
+> Status: MVP in development, with 1v1 matches (local against a bot, or online through Steam).
 
-Atualmente, o desenvolvimento está concentrado em um **MVP (Minimum Viable Product)** com partidas 1v1 e integração à Steam.
+## About the game
 
-A proposta futura é expandir o jogo para partidas 2v2, incorporando itens, colecionáveis, personalização e interações especiais durante as partidas.
+Truco is played with a 40-card deck. Each hand has up to three tricks ("quedas"), the strongest cards ("manilhas") change every hand based on the face-up card ("vira"), and any player can call **Truco** to raise the stakes from 1 to 3, 6, 9 and 12 points. The first team to reach 12 points wins the match.
 
-## Funcionalidades
+Truco 2 keeps the traditional rules and adds its own art and, in future versions, new mechanics, items and customization.
 
-### Implementadas no código
+## Features
 
-- Baralho de 40 cartas e sistema de embaralhamento.
-- Distribuição de cartas e definição da vira.
-- Cálculo de força das cartas e manilhas.
-- Gerenciamento de turnos e validação de jogadas.
-- Avaliação das quedas e atualização do placar.
-- Sistema de pontuação com objetivo de 12 pontos.
-- Lógica de pedidos de Truco e aumento de apostas.
-- Sistema de cartas com interação *drag and drop*.
-- Modo local contra um bot básico.
-- Criação e ingresso em lobbies utilizando Steam.
-- Conexão multiplayer utilizando SteamMultiplayerPeer.
-- Sincronização de informações entre host e cliente.
-- Validação de jogadas pelo host.
-- Separação entre informações públicas e privadas dos jogadores.
+### Implemented
 
-### Planejado
+- 40-card deck, shuffling, dealing and the vira.
+- Card strength and manilhas, including the suit order (clubs > hearts > spades > diamonds).
+- Turn management and move validation.
+- Trick evaluation, ties and scoring up to 12 points.
+- Truco calls and raises (1, 3, 6, 9, 12).
+- Drag-and-drop cards.
+- Local mode against a basic bot.
+- Steam lobbies: create and join.
+- Online multiplayer with SteamMultiplayerPeer.
+- Host-authoritative game state, with public and private data kept apart.
+- Pixel art sprites and sound effects made for the game.
+- Automated tests with GUT.
 
-- [ ] Expandir o multiplayer para partidas 2v2.
-- [ ] Implementar itens e mecânicas especiais.
-- [ ] Adicionar personalização de personagens e cartas.
-- [ ] Desenvolver um sistema de colecionáveis.
-- [ ] Adicionar animações, efeitos sonoros e melhorias visuais.
-- [ ] Implementar interações e easter eggs.
-- [ ] Realizar testes adicionais e otimizações.
-- [ ] Preparar o jogo para publicação na Steam.
+### Planned
 
-## Tecnologias utilizadas
+- [ ] 2v2 matches.
+- [ ] Items and special mechanics.
+- [ ] Character and card customization.
+- [ ] Collectibles.
+- [ ] More animations, sound effects and visual polish.
+- [ ] Interactions and easter eggs.
+- [ ] Steam release (target: end of 2027).
 
-| Tecnologia | Aplicação |
+## Tech stack
+
+| Technology | Use |
 |---|---|
-| Godot Engine | Desenvolvimento do jogo 2D |
-| GDScript | Lógica, interface e sistemas |
-| Steamworks / GodotSteam | Integração com os serviços Steam |
-| SteamMultiplayerPeer | Transporte de dados multiplayer |
-| Godot Multiplayer API | Comunicação via RPC |
-| Aseprite | Criação de pixel art e sprites |
+| Godot Engine 4.7 | 2D game engine |
+| GDScript | Game logic, UI and systems |
+| Steamworks / GodotSteam | Steam services |
+| SteamMultiplayerPeer | Multiplayer transport |
+| Godot Multiplayer API | RPC communication |
+| GUT (Godot Unit Test) | Automated tests |
+| Aseprite | Pixel art and sprites |
 
-## Arquitetura multiplayer
+## Multiplayer architecture
 
-Um dos principais desafios técnicos do projeto é garantir que os dois jogadores compartilhem o mesmo estado da partida sem expor informações privadas, como as cartas do adversário.
+The main technical challenge is keeping both players on the same match state without leaking private information, such as the opponent's cards.
 
-Para isso, o jogo utiliza uma arquitetura **host-authoritative**, na qual o host é responsável por manter o estado oficial da partida.
+The game uses a **host-authoritative** model: the host keeps the official match state, and clients only send requests.
 
-### Fluxo de uma jogada
+### How a move works
 
-1. O jogador seleciona uma carta e solicita uma jogada.
-2. A solicitação é encaminhada ao host.
-3. O host verifica se a jogada é válida, considerando turno e cartas disponíveis.
-4. A lógica do jogo atualiza o estado da partida.
-5. O resultado é comunicado aos participantes.
-6. As interfaces são atualizadas com as informações autorizadas.
+1. The player picks a card and requests a move.
+2. The request goes to the host.
+3. The host checks that the move is valid (turn, and that the card is really in that player's hand).
+4. The game logic updates the match state.
+5. The host sends the result to the players.
+6. Each client updates its interface with the data it is allowed to see.
 
-### Sincronização e privacidade
+### Public and private state
 
-O sistema separa os dados transmitidos em duas categorias:
+Data sent over the network is split in two:
 
-**Estado público**
-- Carta vira.
-- Turno atual.
-- Pontuação.
-- Apostas.
-- Histórico das quedas.
-- Quantidade de cartas dos jogadores.
+- **Public state:** vira, current turn, score, bets, trick history and how many cards each player holds.
+- **Private state:** the cards in each player's hand, sent only to that player.
 
-**Estado privado**
-- Cartas pertencentes à mão de cada jogador.
+Every payload is serialized and validated on arrival: required keys, data types, card ranges and the **protocol version**, so outdated or tampered data is rejected.
 
-Essa separação evita que o cliente receba diretamente as cartas ocultas do adversário.
+## Code structure
 
-O sistema também utiliza serialização e validações de payloads para estruturar os dados transmitidos entre os participantes.
-
-## Estrutura do código
-
-O projeto utiliza componentes com responsabilidades específicas:
-
-| Componente | Responsabilidade |
+| Component | Responsibility |
 |---|---|
-| `GameManager` | Regras, turnos, apostas e pontuação |
-| `NetworkManager` | Conexão Steam, lobbies e peers |
-| `OnlineMatchCoordinator` | Coordenação e sincronização das partidas online |
-| `MatchController` | Integração entre lógica e interface |
-| `DeckManager` | Criação, embaralhamento e distribuição |
-| `CardData` | Representação dos valores e naipes |
-| `CardSerializer` | Serialização e validação das cartas |
-| `MatchStateSerializer` | Serialização e validação dos estados da partida |
+| `GameManager` | Rules, turns, bets and scoring |
+| `NetworkManager` | Steam connection, lobbies and peers |
+| `OnlineMatchCoordinator` | Online match coordination and sync |
+| `MatchController` | Connects game logic and interface |
+| `DeckManager` | Deck creation, shuffling and dealing |
+| `CardData` | Card values, suits and strength |
+| `CardSerializer` | Card serialization and validation |
+| `MatchStateSerializer` | Match state serialization and validation |
 
-A comunicação entre os componentes utiliza sinais da Godot, mantendo a lógica do jogo separada da apresentação visual e da camada de rede.
+Components talk through Godot signals, which keeps game logic apart from the visuals and the network layer.
 
-## Como executar
+## Tests
 
-O projeto ainda está em desenvolvimento e pode exigir configurações específicas para execução.
+Automated tests use [GUT (Godot Unit Test)](https://github.com/bitwes/Gut) and live in `test/unit/`.
 
-Para explorar o código:
+| File | What it covers |
+|---|---|
+| `test_cartas.gd` | Card strength, manilha from the vira (including 3 → 4), manilha suit order, the 40-card deck and dealing |
+| `test_serializacao.gd` | Network data validation: card round trip, invalid cards, wrong types, old protocol version, tampered private hand, inconsistent trick result |
+| `test_regras.gd` | Game rules: card not in hand, playing out of turn or during a Truco call, the 1 → 3 → 6 → 9 → 12 sequence, running from a Truco |
+| `test_rodada.gd` | Who wins a hand, including ties |
 
-1. Clone o repositório:
+### Running the tests
+
+- **In the editor:** open the GUT panel at the bottom, set the directory to `res://test/unit` and click **Run All**.
+- **From the command line:**
+
+  ```bash
+  godot --headless -s addons/gut/gut_cmdln.gd -gdir=res://test/unit -gexit
+  ```
+
+## Running the project
+
+The project is still in development and needs some setup.
+
+1. Clone the repository:
 
    ```bash
-   git clone https://github.com/SEU-USUARIO/Truco-2.git
+   git clone https://github.com/Joao-Marcos-Melo/Truco-2.git
    ```
 
-2. Abra a Godot Engine.
-3. Importe o arquivo `project.godot`.
-4. Certifique-se de que as dependências relacionadas à integração Steam estejam corretamente instaladas.
-5. Execute a cena principal do projeto.
+2. Open Godot 4.7 and import `project.godot`.
+3. Make sure the GodotSteam addon is installed (it is in `addons/godotsteam`).
+4. Run the main scene.
 
-**Observação:** o multiplayer utiliza os serviços Steam e pode exigir o cliente Steam aberto e uma configuração compatível do GodotSteam e SteamMultiplayerPeer.
+**Note:** online multiplayer uses Steam, so the Steam client needs to be open.
 
-## Estado do desenvolvimento
+## Author
 
-O projeto encontra-se em fase de MVP, com foco na implementação e nos testes da lógica do Truco Paulista e do multiplayer 1v1.
+Developed by João Marcos as the final project (TCC) of the Systems Analysis and Development degree at FUNDEC - Unifadra Dracena.
 
-Novas funcionalidades, melhorias de interface, otimizações e expansão da experiência multiplayer estão previstas para versões futuras.
-
-## Desenvolvimento
-
-Projeto acadêmico desenvolvido como TCC do curso de **Análise e Desenvolvimento de Sistemas**.
-
-**Principais áreas de atuação no desenvolvimento:**
-- Programação e lógica de jogo.
-- Arquitetura e integração multiplayer.
-- Integração com a Steam.
-- Desenvolvimento de interfaces.
-- Criação de pixel art e recursos visuais.
-- Testes e depuração.
+I handle the whole project: game logic, multiplayer architecture, Steam integration, interface, pixel art, sound effects, tests and debugging.
