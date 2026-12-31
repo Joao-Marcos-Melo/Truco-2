@@ -197,28 +197,25 @@ func evalute_fall() -> void:
 		print("[TURN] próxima queda começa com: ", current_turn_player)
 		turn_changed.emit(current_turn_player)
 
-# ve quem ganhou
+# decide quem venceu a rodada a partir do historico das quedas (-1 = empate)
+static func decide_round_winner(history: Array) -> int:
+	if history.count(0) >= 2: return 0
+	if history.count(1) >= 2: return 1
+	var n: int = history.size()
+	if n >= 2:
+		# empate na primeira: leva quem vencer a proxima queda decidida
+		if history[0] == -1:
+			for i in range(1, n):
+				if history[i] != -1:
+					return history[i]
+			return -1
+		# primeira decidida e empate na segunda ou na terceira: leva quem venceu a primeira
+		if history[1] == -1 or (n == 3 and history[2] == -1):
+			return history[0]
+	return -1
+
 func check_round_winner() -> bool:
-	var wins_p0 = round_falls_history.count(0)
-	var wins_p1 = round_falls_history.count(1)
-	var falls_count = round_falls_history.size()
-	
-	var winner = -1
-	
-	if wins_p0 >= 2:
-		winner = 0
-	elif wins_p1 >= 2:
-		winner = 1
-	
-	# empates
-	elif round_falls_history[0] == -1:
-		if falls_count >= 2 and round_falls_history[1] != -1:
-			winner = round_falls_history[1]
-	elif falls_count >= 2 and round_falls_history[1] == -1:
-		winner = round_falls_history[0]
-	elif falls_count == 3 and round_falls_history[2] == -1:
-		winner = round_falls_history[0]
-	
+	var winner: int = decide_round_winner(round_falls_history)
 	if winner != -1:
 		finish_round(winner)
 		get_tree().create_timer(1).timeout.connect(start_new_round)
@@ -249,6 +246,11 @@ func request_truco(player_id: int) -> void:
 	# nao pode pedir truco se tiver esperando ou se foi vc q pediu antes
 	if waiting_for_truco_response or team_that_requested_truco == player_id:
 		print("Voce nao pode pedir truco agora")
+		return
+	
+	# a rodada ja vale o maximo: nao existe aumento
+	if current_bet >= 12:
+		print("A rodada ja vale 12, nao da para aumentar")
 		return
 	
 	team_that_requested_truco = player_id

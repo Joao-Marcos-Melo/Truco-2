@@ -6,24 +6,24 @@
 script = ExtResource("1_r150o")
 
 [node name="LocalButton" type="Button" parent="." unique_id=1776235965]
-offset_left = 253.0
-offset_top = 124.0
-offset_right = 384.0
-offset_bottom = 181.0
+offset_left = 548.0
+offset_top = 195.0
+offset_right = 679.0
+offset_bottom = 252.0
 text = "Local"
 
 [node name="HostButton" type="Button" parent="." unique_id=2116939430]
-offset_left = 565.0
-offset_top = 129.0
-offset_right = 659.0
-offset_bottom = 178.0
+offset_left = 550.0
+offset_top = 262.0
+offset_right = 680.0
+offset_bottom = 323.0
 text = "Host"
 
 [node name="JoinButton" type="Button" parent="." unique_id=43882544]
-offset_left = 786.0
-offset_top = 136.0
-offset_right = 861.0
-offset_bottom = 179.0
+offset_left = 556.0
+offset_top = 336.0
+offset_right = 676.0
+offset_bottom = 391.0
 text = "Join"
 
 [node name="LobbyPanel" type="PanelContainer" parent="." unique_id=2112889657]
